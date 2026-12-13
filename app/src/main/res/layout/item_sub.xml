@@ -3,15 +3,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="horizontal" android:background="@drawable/focus_bg"
-    android:focusable="true" android:clickable="true" android:padding="14dp"
-    android:layout_marginBottom="20dp" android:gravity="center_vertical">
+    android:focusable="true" android:clickable="true" android:padding="@dimen/sub_card_padding"
+    android:layout_marginBottom="@dimen/sub_card_margin" android:gravity="center_vertical">
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
         android:layout_weight="1" android:orientation="vertical">
         <TextView android:id="@+id/subName" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textSize="18sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" />
+            android:textSize="@dimen/sub_name_text" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" />
         <TextView android:id="@+id/subMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textSize="13sp" android:textColor="#8899BB" android:layout_marginTop="4dp" />
+            android:textSize="@dimen/sub_meta_text" android:textColor="#8899BB" android:layout_marginTop="@dimen/sub_meta_gap" />
     </LinearLayout>
     <TextView android:id="@+id/subBadge" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textSize="12sp" android:layout_marginStart="12dp" />
+        android:textSize="@dimen/sub_badge_text" android:layout_marginStart="@dimen/ch_logo_gap" />
 </LinearLayout>

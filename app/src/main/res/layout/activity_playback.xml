@@ -13,21 +13,21 @@
 
     <LinearLayout android:id="@+id/infoPanel"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_gravity="top|end" android:layout_margin="32dp"
-        android:orientation="vertical" android:background="#B0000000" android:padding="16dp"
+        android:layout_gravity="top|end" android:layout_margin="@dimen/info_margin"
+        android:orientation="vertical" android:background="#B0000000" android:padding="@dimen/info_padding"
         android:visibility="gone">
         <TextView android:id="@+id/infoVideo" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#FFFFFF" android:textSize="15sp" />
+            android:textColor="#FFFFFF" android:textSize="@dimen/info_text" />
         <TextView android:id="@+id/infoAudio" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#FFFFFF" android:textSize="15sp" android:layout_marginTop="6dp" />
+            android:textColor="#FFFFFF" android:textSize="@dimen/info_text" android:layout_marginTop="@dimen/info_line_gap" />
         <TextView android:id="@+id/infoNet" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#FFFFFF" android:textSize="15sp" android:layout_marginTop="6dp" />
+            android:textColor="#FFFFFF" android:textSize="@dimen/info_text" android:layout_marginTop="@dimen/info_line_gap" />
     </LinearLayout>
 
     <TextView android:id="@+id/nowBar"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_gravity="bottom" android:background="#80000000"
-        android:padding="12dp" android:textColor="#DDDDDD" android:textSize="16sp" />
+        android:padding="@dimen/nowbar_padding" android:textColor="#DDDDDD" android:textSize="@dimen/nowbar_text" />
 
     <!-- 键位重构（spec 2026-11-11-ui-batch §③）：底部控制条已删，上下=换台/确认=节目单/右键=收藏夹抽屉（真机反馈③改判） -->
     <include layout="@layout/view_epg_panel" />

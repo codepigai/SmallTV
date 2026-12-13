@@ -2,16 +2,16 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="horizontal" android:background="@drawable/focus_bg"
-    android:focusable="true" android:clickable="true" android:padding="12dp"
-    android:layout_marginBottom="6dp" android:gravity="center_vertical">
-    <ImageView android:id="@+id/logo" android:layout_width="48dp" android:layout_height="32dp" />
+    android:focusable="true" android:clickable="true" android:padding="@dimen/ch_row_padding"
+    android:layout_marginBottom="@dimen/ch_row_margin" android:gravity="center_vertical">
+    <ImageView android:id="@+id/logo" android:layout_width="@dimen/ch_logo_w" android:layout_height="@dimen/ch_logo_h" />
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-        android:orientation="vertical" android:layout_marginStart="12dp">
+        android:orientation="vertical" android:layout_marginStart="@dimen/ch_logo_gap">
         <TextView android:id="@+id/chName" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textSize="18sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" />
+            android:textSize="@dimen/ch_name_text" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" />
         <TextView android:id="@+id/chNow" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textSize="13sp" android:textColor="#8899BB" android:maxLines="1" android:ellipsize="end" />
+            android:textSize="@dimen/ch_now_text" android:textColor="#8899BB" android:maxLines="1" android:ellipsize="end" />
     </LinearLayout>
     <TextView android:id="@+id/chFav" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textSize="16sp" android:textColor="#FFCC44" />
+        android:textSize="@dimen/ch_fav_text" android:textColor="#FFCC44" />
 </LinearLayout>

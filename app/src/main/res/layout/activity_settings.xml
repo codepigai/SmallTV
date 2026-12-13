@@ -2,60 +2,60 @@
 <!-- 设置页两栏（spec 2026-11-12-ui-visual §⑥ 参考 config.png）：左大 logo，右「通用」分组卡片行；行=图标+名称+值+箭头 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="horizontal" android:padding="32dp">
+    android:orientation="horizontal" android:padding="@dimen/page_padding_wide">
 
     <ImageView android:layout_width="0dp" android:layout_height="wrap_content"
         android:layout_weight="1" android:layout_gravity="center_vertical"
-        android:src="@drawable/app_logo" android:adjustViewBounds="true" android:maxWidth="420dp" />
+        android:src="@drawable/app_logo" android:adjustViewBounds="true" android:maxWidth="@dimen/set_logo_max" />
 
-    <LinearLayout android:layout_width="480dp" android:layout_height="match_parent"
-        android:layout_marginStart="32dp" android:orientation="vertical">
+    <LinearLayout android:layout_width="@dimen/set_col_width" android:layout_height="match_parent"
+        android:layout_marginStart="@dimen/set_col_gap" android:orientation="vertical">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="设置" android:textSize="24sp" android:textColor="#FFFFFF" android:layout_marginBottom="16dp" />
+            android:text="设置" android:textSize="@dimen/title_text" android:textColor="#FFFFFF" android:layout_marginBottom="@dimen/set_title_margin" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="通用" android:textSize="13sp" android:textColor="#8899BB" android:layout_marginBottom="8dp" />
+            android:text="通用" android:textSize="@dimen/set_header_text" android:textColor="#8899BB" android:layout_marginBottom="@dimen/set_header_margin" />
 
         <LinearLayout android:id="@+id/rowMode"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:background="@drawable/setting_row"
-            android:padding="16dp" android:layout_marginBottom="14dp" android:gravity="center_vertical"
+            android:padding="@dimen/set_row_padding" android:layout_marginBottom="@dimen/set_row_margin" android:gravity="center_vertical"
             android:focusable="true" android:clickable="true">
-            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_display" />
+            <ImageView android:layout_width="@dimen/set_icon" android:layout_height="@dimen/set_icon" android:src="@drawable/ic_display" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="10dp"
-                android:text="显示方式" android:textSize="17sp" android:textColor="#FFFFFF" />
+                android:layout_weight="1" android:layout_marginStart="@dimen/set_icon_gap"
+                android:text="显示方式" android:textSize="@dimen/set_name_text" android:textColor="#FFFFFF" />
             <TextView android:id="@+id/rowModeValue" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textSize="15sp" android:textColor="#8899BB" />
+                android:textSize="@dimen/set_value_text" android:textColor="#8899BB" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="12dp" android:text="›" android:textSize="18sp" android:textColor="#667788" />
+                android:layout_marginStart="@dimen/set_arrow_gap" android:text="›" android:textSize="@dimen/set_arrow_text" android:textColor="#667788" />
         </LinearLayout>
 
         <LinearLayout android:id="@+id/rowSpan"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:background="@drawable/setting_row"
-            android:padding="16dp" android:layout_marginBottom="14dp" android:gravity="center_vertical"
+            android:padding="@dimen/set_row_padding" android:layout_marginBottom="@dimen/set_row_margin" android:gravity="center_vertical"
             android:focusable="true" android:clickable="true">
-            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_tab_grid" />
+            <ImageView android:layout_width="@dimen/set_icon" android:layout_height="@dimen/set_icon" android:src="@drawable/ic_tab_grid" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="10dp"
-                android:text="宫格路数" android:textSize="17sp" android:textColor="#FFFFFF" />
+                android:layout_weight="1" android:layout_marginStart="@dimen/set_icon_gap"
+                android:text="宫格路数" android:textSize="@dimen/set_name_text" android:textColor="#FFFFFF" />
             <TextView android:id="@+id/rowSpanValue" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textSize="15sp" android:textColor="#8899BB" />
+                android:textSize="@dimen/set_value_text" android:textColor="#8899BB" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="12dp" android:text="›" android:textSize="18sp" android:textColor="#667788" />
+                android:layout_marginStart="@dimen/set_arrow_gap" android:text="›" android:textSize="@dimen/set_arrow_text" android:textColor="#667788" />
         </LinearLayout>
 
         <LinearLayout android:id="@+id/rowVersion"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:background="@drawable/setting_row"
-            android:padding="16dp" android:gravity="center_vertical"
+            android:padding="@dimen/set_row_padding" android:gravity="center_vertical"
             android:focusable="false" android:clickable="false">
-            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_info" />
+            <ImageView android:layout_width="@dimen/set_icon" android:layout_height="@dimen/set_icon" android:src="@drawable/ic_info" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="10dp"
-                android:text="版本" android:textSize="17sp" android:textColor="#FFFFFF" />
+                android:layout_weight="1" android:layout_marginStart="@dimen/set_icon_gap"
+                android:text="版本" android:textSize="@dimen/set_name_text" android:textColor="#FFFFFF" />
             <TextView android:id="@+id/rowVersionValue" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textSize="15sp" android:textColor="#8899BB" />
+                android:textSize="@dimen/set_value_text" android:textColor="#8899BB" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

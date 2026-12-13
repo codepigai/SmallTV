@@ -2,12 +2,12 @@
 <!-- 订阅管理双栏（spec 2026-11-11-ui-batch §④ 草图A）：左=订阅卡片列表，右=详情+操作；焦点左右列互切走框架默认 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="32dp">
+    android:orientation="vertical" android:padding="@dimen/page_padding_wide">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:layout_marginBottom="12dp" android:gravity="center_vertical">
+        android:orientation="horizontal" android:layout_marginBottom="@dimen/sub_header_margin" android:gravity="center_vertical">
         <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="订阅管理" android:textSize="24sp" android:textColor="#FFFFFF" />
+            android:layout_weight="1" android:text="订阅管理" android:textSize="@dimen/title_text" android:textColor="#FFFFFF" />
         <TextView android:id="@+id/btnAdd" style="@style/CtrlBtn" android:text="＋ 添加订阅" />
     </LinearLayout>
 
@@ -20,30 +20,30 @@
         <!-- 右列套 ScrollView（真机验收②：480dp 高的小屏 ROM 上详情卡+四按钮溢出，删除按钮被裁）；
              焦点行获焦时 ScrollView 自动滚入可见区，TV 操作不受影响 -->
         <ScrollView android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1" android:layout_marginStart="24dp" android:fillViewport="true">
+            android:layout_weight="1" android:layout_marginStart="@dimen/sub_col_gap" android:fillViewport="true">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical">
             <!-- 详情卡（spec 2026-11-12-ui-visual §⑤）：#202A55 圆角卡与下方按钮同列左对齐（按钮 marginStart 归零）。
                  真机复验②：紧凑排布（padding 12/行距 2-4/按钮 padding 8+marginTop 8），480dp 高小屏一屏放得下整列 -->
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:background="@drawable/card_bg"
-                android:padding="12dp" android:layout_marginBottom="10dp">
+                android:padding="@dimen/sub_detail_padding" android:layout_marginBottom="@dimen/sub_detail_margin">
                 <TextView android:id="@+id/subInfoTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="订阅信息" android:textSize="12sp" android:textColor="#8899BB" />
+                    android:text="订阅信息" android:textSize="@dimen/sub_detail_label_text" android:textColor="#8899BB" />
                 <TextView android:id="@+id/subRowName" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="#FFFFFF" />
+                    android:layout_marginTop="@dimen/sub_detail_row_gap_first" android:textSize="@dimen/sub_detail_row_text" android:textColor="#FFFFFF" />
                 <TextView android:id="@+id/subRowUrl" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:textSize="14sp" android:textColor="#DDDDDD"
+                    android:layout_marginTop="@dimen/sub_detail_row_gap" android:textSize="@dimen/sub_detail_row_text" android:textColor="#DDDDDD"
                     android:maxLines="2" android:ellipsize="end" />
                 <TextView android:id="@+id/subRowMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:textSize="14sp" android:textColor="#DDDDDD" />
+                    android:layout_marginTop="@dimen/sub_detail_row_gap" android:textSize="@dimen/sub_detail_row_text" android:textColor="#DDDDDD" />
                 <TextView android:id="@+id/subRowEpg" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:textSize="14sp" android:textColor="#DDDDDD" />
+                    android:layout_marginTop="@dimen/sub_detail_row_gap" android:textSize="@dimen/sub_detail_row_text" android:textColor="#DDDDDD" />
             </LinearLayout>
-            <TextView android:id="@+id/btnCurrent" style="@style/CtrlBtn" android:text="设为当前" android:layout_marginStart="0dp" android:layout_marginTop="8dp" android:padding="8dp" />
-            <TextView android:id="@+id/btnRefresh" style="@style/CtrlBtn" android:text="刷新订阅" android:layout_marginStart="0dp" android:layout_marginTop="8dp" android:padding="8dp" />
-            <TextView android:id="@+id/btnEdit" style="@style/CtrlBtn" android:text="编辑" android:layout_marginStart="0dp" android:layout_marginTop="8dp" android:padding="8dp" />
-            <TextView android:id="@+id/btnDelete" style="@style/CtrlBtn" android:text="删除" android:layout_marginStart="0dp" android:layout_marginTop="8dp" android:padding="8dp" />
+            <TextView android:id="@+id/btnCurrent" style="@style/CtrlBtn" android:text="设为当前" android:layout_marginStart="0dp" android:layout_marginTop="@dimen/sub_btn_gap" android:padding="@dimen/sub_btn_padding" />
+            <TextView android:id="@+id/btnRefresh" style="@style/CtrlBtn" android:text="刷新订阅" android:layout_marginStart="0dp" android:layout_marginTop="@dimen/sub_btn_gap" android:padding="@dimen/sub_btn_padding" />
+            <TextView android:id="@+id/btnEdit" style="@style/CtrlBtn" android:text="编辑" android:layout_marginStart="0dp" android:layout_marginTop="@dimen/sub_btn_gap" android:padding="@dimen/sub_btn_padding" />
+            <TextView android:id="@+id/btnDelete" style="@style/CtrlBtn" android:text="删除" android:layout_marginStart="0dp" android:layout_marginTop="@dimen/sub_btn_gap" android:padding="@dimen/sub_btn_padding" />
             </LinearLayout>
         </ScrollView>
     </LinearLayout>

@@ -1,6 +1,7 @@
 package com.smallpig.iptv.ui
 
 import android.graphics.Color
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,7 +25,9 @@ class ChannelDrawer(root: View, private val repo: Repository, private val scope:
     private val subRow: LinearLayout = root.findViewById(R.id.drawerSubRow)
     private val groupList: RecyclerView = root.findViewById(R.id.drawerGroupList)
     private val channelList: RecyclerView = root.findViewById(R.id.drawerChannelList)
-    private val density = root.context.resources.displayMetrics.density
+    private val ctx = root.context
+    /** 小屏适配：代码内构建的视图尺寸统一从 dimens 取（自动跟随 sw 分档），返回 px */
+    private fun dimen(id: Int) = ctx.resources.getDimension(id)
 
     private var allRows: List<PickRow> = emptyList()
     private var favRows: List<PickRow> = emptyList()
@@ -91,15 +94,18 @@ class ChannelDrawer(root: View, private val repo: Repository, private val scope:
             val sel = s.id == chosen
             val chip = TextView(subRow.context).apply {
                 text = s.name
-                textSize = 13f
+                // 小屏适配：字号/内边距走 dimens（sp/dp 由资源分档给出 px），不再用 density 手算
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, dimen(R.dimen.chip_text))
                 setTextColor(if (sel) Color.WHITE else 0xFF8899BB.toInt())
                 setBackgroundColor(if (sel) 0x33FFFFFF else Color.TRANSPARENT)
-                setPadding((8 * density).toInt(), (4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt())
+                val ph = dimen(R.dimen.chip_padding_h).toInt()
+                val pv = dimen(R.dimen.chip_padding_v).toInt()
+                setPadding(ph, pv, ph, pv)
                 isFocusable = true
                 setOnClickListener { subId = s.id; load(currentUrl) }
             }
             subRow.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                marginEnd = (8 * density).toInt()
+                marginEnd = dimen(R.dimen.chip_gap).toInt()
             })
         }
     }

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  小屏适配基线档（真机复报：开发用 98 寸 4K，65/85 寸电视界面显示不全）。
+
+  本目录是「紧凑档」，对应 smallestWidth < 1080dp 的电视（1080p UI@density2.0 = 960x540dp、
+  1080p UI@density1.5 = 1280x720dp 之外的 720p UI 等）；
+  values-sw1080dp/dimens.xml 是「大屏档」（4K UI@density2.0 = 1920x1080dp），
+  沿用本项目在 98 寸 4K 真机上验收通过的原始尺寸。
+  分档只改尺寸，不做运行时缩放（用户裁决：弹性布局 + 小屏资源分档）。
+
+  新增尺寸请两个目录成对维护，命名 <区域>_<用途>。
+-->
+<resources>
+    <!-- 页面外边距 -->
+    <dimen name="page_padding">12dp</dimen>
+    <dimen name="page_padding_wide">14dp</dimen>
+    <dimen name="page_padding_edit">16dp</dimen>
+
+    <!-- 首页顶栏页签 -->
+    <dimen name="tab_min_width">110dp</dimen>
+    <dimen name="tab_padding">8dp</dimen>
+    <dimen name="tab_margin_end">6dp</dimen>
+    <dimen name="tab_drawable_padding">4dp</dimen>
+    <dimen name="tab_text">14sp</dimen>
+
+    <!-- 通用按钮（CtrlBtn） -->
+    <dimen name="ctrl_padding">8dp</dimen>
+    <dimen name="ctrl_margin_start">6dp</dimen>
+    <dimen name="ctrl_text">13sp</dimen>
+
+    <!-- 首页主体 -->
+    <dimen name="group_col_width">140dp</dimen>
+    <dimen name="list_gap">10dp</dimen>
+    <dimen name="content_margin_top">10dp</dimen>
+    <dimen name="status_margin_top">6dp</dimen>
+    <dimen name="status_text">13sp</dimen>
+    <dimen name="title_text">18sp</dimen>
+
+    <!-- 频道行 / 分组行 -->
+    <dimen name="ch_row_padding">8dp</dimen>
+    <dimen name="ch_row_margin">4dp</dimen>
+    <dimen name="ch_logo_w">36dp</dimen>
+    <dimen name="ch_logo_h">24dp</dimen>
+    <dimen name="ch_logo_gap">8dp</dimen>
+    <dimen name="ch_name_text">15sp</dimen>
+    <dimen name="ch_now_text">12sp</dimen>
+    <dimen name="ch_fav_text">13sp</dimen>
+    <dimen name="grp_row_padding">9dp</dimen>
+    <dimen name="grp_row_margin">4dp</dimen>
+    <dimen name="grp_text">14sp</dimen>
+
+    <!-- 右侧滑出面板（节目单 / 频道抽屉） -->
+    <dimen name="panel_width">340dp</dimen>
+    <dimen name="panel_padding">12dp</dimen>
+    <dimen name="panel_title_text">15sp</dimen>
+    <dimen name="panel_title_margin">8dp</dimen>
+    <dimen name="hint_text">11sp</dimen>
+    <dimen name="hint_margin_top">8dp</dimen>
+    <dimen name="drawer_width">380dp</dimen>
+    <dimen name="drawer_padding">12dp</dimen>
+    <dimen name="drawer_group_width">100dp</dimen>
+    <dimen name="drawer_gap">8dp</dimen>
+    <dimen name="drawer_sub_margin">8dp</dimen>
+    <!-- 订阅切换 chip（ChannelDrawer 代码内构建） -->
+    <dimen name="chip_text">11sp</dimen>
+    <dimen name="chip_padding_h">6dp</dimen>
+    <dimen name="chip_padding_v">3dp</dimen>
+    <dimen name="chip_gap">6dp</dimen>
+
+    <!-- 画廊卡片（item_channel_grid） -->
+    <dimen name="grid_card_padding">8dp</dimen>
+    <dimen name="grid_card_margin">8dp</dimen>
+    <dimen name="grid_card_h">72dp</dimen>
+    <dimen name="grid_text_gap">6dp</dimen>
+    <dimen name="grid_name_text">14sp</dimen>
+    <dimen name="grid_now_text">11sp</dimen>
+
+    <!-- 节目单行 -->
+    <dimen name="epg_row_padding">7dp</dimen>
+    <dimen name="epg_row_margin">3dp</dimen>
+    <dimen name="epg_time_width">110dp</dimen>
+    <dimen name="epg_text">13sp</dimen>
+    <dimen name="epg_live_text">12sp</dimen>
+
+    <!-- 播放页浮层 -->
+    <dimen name="info_margin">16dp</dimen>
+    <dimen name="info_padding">10dp</dimen>
+    <dimen name="info_text">13sp</dimen>
+    <dimen name="info_line_gap">4dp</dimen>
+    <dimen name="nowbar_padding">8dp</dimen>
+    <dimen name="nowbar_text">13sp</dimen>
+
+    <!-- 设置页 -->
+    <dimen name="set_col_width">300dp</dimen>
+    <dimen name="set_col_gap">16dp</dimen>
+    <dimen name="set_row_padding">10dp</dimen>
+    <dimen name="set_row_margin">8dp</dimen>
+    <dimen name="set_icon">14dp</dimen>
+    <dimen name="set_icon_gap">8dp</dimen>
+    <dimen name="set_name_text">14sp</dimen>
+    <dimen name="set_value_text">12sp</dimen>
+    <dimen name="set_arrow_text">15sp</dimen>
+    <dimen name="set_arrow_gap">6dp</dimen>
+    <dimen name="set_header_text">11sp</dimen>
+    <dimen name="set_header_margin">6dp</dimen>
+    <dimen name="set_title_margin">10dp</dimen>
+    <dimen name="set_logo_max">240dp</dimen>
+
+    <!-- 订阅管理 / 订阅卡片 -->
+    <dimen name="sub_card_padding">10dp</dimen>
+    <dimen name="sub_card_margin">10dp</dimen>
+    <dimen name="sub_name_text">15sp</dimen>
+    <dimen name="sub_meta_text">12sp</dimen>
+    <dimen name="sub_meta_gap">4dp</dimen>
+    <dimen name="sub_badge_text">11sp</dimen>
+    <dimen name="sub_col_gap">14dp</dimen>
+    <dimen name="sub_header_margin">8dp</dimen>
+
+    <!-- 多屏观看 -->
+    <dimen name="ms_bar_height">26dp</dimen>
+    <dimen name="ms_bar_padding_h">10dp</dimen>
+    <dimen name="ms_bar_text">11sp</dimen>
+    <dimen name="ms_title_text">20sp</dimen>
+    <dimen name="ms_title_margin">6dp</dimen>
+    <dimen name="ms_sub_text">12sp</dimen>
+    <dimen name="ms_hint_text">11sp</dimen>
+    <dimen name="ms_gap">14dp</dimen>
+    <dimen name="ms_gap_small">8dp</dimen>
+    <!-- 格内浮层文字（MultiScreenActivity 代码内构建） -->
+    <dimen name="ms_overlay_text">10sp</dimen>
+    <dimen name="ms_overlay_status_text">11sp</dimen>
+    <dimen name="ms_overlay_pad_h">3dp</dimen>
+    <dimen name="ms_overlay_pad_v">2dp</dimen>
+    <dimen name="ms_overlay_margin">3dp</dimen>
+
+    <!-- 订阅详情卡：真机验收②已按 480dp 高小屏 ROM 调过紧凑排布，两档取同值 -->
+    <dimen name="sub_detail_padding">12dp</dimen>
+    <dimen name="sub_detail_margin">10dp</dimen>
+    <dimen name="sub_detail_label_text">12sp</dimen>
+    <dimen name="sub_detail_row_text">14sp</dimen>
+    <dimen name="sub_detail_row_gap">2dp</dimen>
+    <dimen name="sub_detail_row_gap_first">4dp</dimen>
+    <dimen name="sub_btn_padding">8dp</dimen>
+    <dimen name="sub_btn_gap">8dp</dimen>
+
+    <!-- 订阅编辑表单 -->
+    <dimen name="edit_title_margin">10dp</dimen>
+    <dimen name="edit_field_gap">6dp</dimen>
+    <dimen name="edit_actions_gap">12dp</dimen>
+    <dimen name="edit_msg_text">12sp</dimen>
+</resources>

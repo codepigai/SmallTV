@@ -185,7 +185,8 @@ class MultiScreenActivity : AppCompatActivity() {
 
     // —— 网格构建 ——
 
-    private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+    /** 小屏适配：代码内构建的视图尺寸统一从 dimens 取（自动跟随 sw 分档），返回 px */
+    private fun dimen(id: Int) = resources.getDimension(id)
 
     private fun createCell(index: Int): Cell {
         val root = FrameLayout(this).apply {
@@ -204,7 +205,7 @@ class MultiScreenActivity : AppCompatActivity() {
         val nameLabel = overlayText("格 ${index + 1}")
         root.addOverlay(nameLabel, Gravity.TOP or Gravity.START)
         val statusText = overlayText("确定 选频道").apply {
-            setTextColor(0xFFAAAAAA.toInt()); textSize = 14f
+            setTextColor(0xFFAAAAAA.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_PX, dimen(R.dimen.ms_overlay_status_text))
         }
         root.addOverlay(statusText, Gravity.CENTER)
         val speaker = overlayText("🔊").apply { visibility = View.GONE }
@@ -218,15 +219,18 @@ class MultiScreenActivity : AppCompatActivity() {
     private fun overlayText(text: String) = TextView(this).apply {
         this.text = text
         setTextColor(Color.WHITE)
-        textSize = 12f
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, dimen(R.dimen.ms_overlay_text))
         setBackgroundColor(0x80000000.toInt())
-        setPadding(dp(4), dp(2), dp(4), dp(2))
+        val ph = dimen(R.dimen.ms_overlay_pad_h)
+        val pv = dimen(R.dimen.ms_overlay_pad_v)
+        setPadding(ph.toInt(), pv.toInt(), ph.toInt(), pv.toInt())
     }
 
     private fun FrameLayout.addOverlay(tv: TextView, gravity: Int) {
+        val m = dimen(R.dimen.ms_overlay_margin).toInt()
         addView(tv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, gravity).apply {
-            if (gravity and Gravity.BOTTOM != 0) bottomMargin = dp(4)
-            if (gravity and Gravity.END != 0) marginEnd = dp(4)
+            if (gravity and Gravity.BOTTOM != 0) bottomMargin = m
+            if (gravity and Gravity.END != 0) marginEnd = m
         })
     }
 

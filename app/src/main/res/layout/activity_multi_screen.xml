@@ -9,16 +9,16 @@
         android:orientation="vertical">
 
         <LinearLayout android:id="@+id/multiInfoBar"
-            android:layout_width="match_parent" android:layout_height="32dp"
+            android:layout_width="match_parent" android:layout_height="@dimen/ms_bar_height"
             android:orientation="horizontal" android:gravity="center_vertical"
-            android:paddingStart="16dp" android:paddingEnd="16dp" android:background="#CC000000">
+            android:paddingStart="@dimen/ms_bar_padding_h" android:paddingEnd="@dimen/ms_bar_padding_h" android:background="#CC000000">
             <TextView android:id="@+id/multiModeText" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textColor="#8899BB" android:textSize="12sp" />
+                android:textColor="#8899BB" android:textSize="@dimen/ms_bar_text" />
             <TextView android:id="@+id/multiSelText" android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:gravity="center"
-                android:textColor="#8899BB" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+                android:textColor="#8899BB" android:textSize="@dimen/ms_bar_text" android:maxLines="1" android:ellipsize="end" />
             <TextView android:id="@+id/multiAudioText" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textColor="#8899BB" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+                android:textColor="#8899BB" android:textSize="@dimen/ms_bar_text" android:maxLines="1" android:ellipsize="end" />
         </LinearLayout>
 
         <FrameLayout android:id="@+id/gridContainer"
@@ -31,20 +31,20 @@
         android:orientation="vertical" android:gravity="center"
         android:background="#CC000000" android:visibility="gone">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="多屏观看" android:textColor="#FFFFFF" android:textSize="26sp"
-            android:layout_marginBottom="8dp" />
+            android:text="多屏观看" android:textColor="#FFFFFF" android:textSize="@dimen/ms_title_text"
+            android:layout_marginBottom="@dimen/ms_title_margin" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="选择屏幕布局，选好后点格内确定选频道" android:textColor="#8899BB" android:textSize="14sp"
-            android:layout_marginBottom="24dp" />
+            android:text="选择屏幕布局，选好后点格内确定选频道" android:textColor="#8899BB" android:textSize="@dimen/ms_sub_text"
+            android:layout_marginBottom="@dimen/ms_gap" />
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:orientation="horizontal">
             <TextView android:id="@+id/pickerTwo" style="@style/CtrlBtn" android:text="2 屏" />
             <TextView android:id="@+id/pickerFour" style="@style/CtrlBtn" android:text="4 屏"
-                android:layout_marginStart="16dp" />
+                android:layout_marginStart="@dimen/ms_gap_small" />
         </LinearLayout>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="长按返回键退出多屏" android:textColor="#667788" android:textSize="13sp"
-            android:layout_marginTop="24dp" />
+            android:text="长按返回键退出多屏" android:textColor="#667788" android:textSize="@dimen/ms_hint_text"
+            android:layout_marginTop="@dimen/ms_gap" />
     </LinearLayout>
 
     <include layout="@layout/view_channel_drawer" />

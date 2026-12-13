@@ -12,14 +12,14 @@
     <style name="TabBtn">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minWidth">160dp</item>
-        <item name="android:padding">14dp</item>
-        <item name="android:layout_marginEnd">12dp</item>
-        <item name="android:drawablePadding">6dp</item>
+        <item name="android:minWidth">@dimen/tab_min_width</item>
+        <item name="android:padding">@dimen/tab_padding</item>
+        <item name="android:layout_marginEnd">@dimen/tab_margin_end</item>
+        <item name="android:drawablePadding">@dimen/tab_drawable_padding</item>
         <item name="android:background">@drawable/focus_bg</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">@dimen/tab_text</item>
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:gravity">center</item>
     </style>
@@ -27,12 +27,12 @@
     <style name="CtrlBtn">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:padding">12dp</item>
-        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:padding">@dimen/ctrl_padding</item>
+        <item name="android:layout_marginStart">@dimen/ctrl_margin_start</item>
         <item name="android:background">@drawable/focus_bg</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
         <item name="android:textColor">#FFFFFF</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">@dimen/ctrl_text</item>
     </style>
 </resources>

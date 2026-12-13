@@ -3,24 +3,24 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:background="@drawable/focus_bg"
-    android:focusable="true" android:clickable="true" android:padding="12dp"
-    android:layout_marginBottom="12dp">
+    android:focusable="true" android:clickable="true" android:padding="@dimen/grid_card_padding"
+    android:layout_marginBottom="@dimen/grid_card_margin">
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="96dp"
+    <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/grid_card_h"
         android:background="#131A30">
         <ImageView android:id="@+id/logo" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="center" android:scaleType="fitCenter" />
     </FrameLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:layout_marginTop="8dp" android:gravity="center_vertical">
+        android:orientation="horizontal" android:layout_marginTop="@dimen/grid_text_gap" android:gravity="center_vertical">
         <TextView android:id="@+id/chName" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:textSize="16sp" android:textColor="#FFFFFF"
+            android:layout_weight="1" android:textSize="@dimen/grid_name_text" android:textColor="#FFFFFF"
             android:maxLines="1" android:ellipsize="end" />
         <TextView android:id="@+id/chFav" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textSize="16sp" android:textColor="#FFCC44" />
+            android:textSize="@dimen/grid_name_text" android:textColor="#FFCC44" />
     </LinearLayout>
 
     <TextView android:id="@+id/chNow" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textSize="13sp" android:textColor="#8899BB" android:maxLines="1" android:ellipsize="end" />
+        android:textSize="@dimen/grid_now_text" android:textColor="#8899BB" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>
