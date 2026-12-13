@@ -2,6 +2,10 @@
 
 ## 版本记录
 - **v1.0**（versionCode 1）：2026-11-10 首个 release，验收 19 项 + 复验 A–F 全绿对应的版本。
+- **v1.4**（versionCode 5）：2026-12-13。小屏适配（dimens 分档，边界 `sw720dp`）、多屏频道抽屉焦点修复、
+  多屏并发冷启动让路 + 缓冲看门狗。98 寸真机验收通过（用户「目前 apk 可用，发布 1.4」）。
+  已知遗留：多屏 2 格稳态并发仍会周期性缓冲（中继源并发能力，App 侧已能自愈）。
+  （v1.1/v1.2/v1.3 见 `git tag -n`，当时未在此登记。）
 
 ## 签名库（⚠️ 请勿丢失）
 - 密钥库：`keystore/iptv-release.jks`（别名 `iptv`，RSA 2048，有效期 10000 天）
@@ -16,6 +20,15 @@
 .\gradlew.bat assembleRelease
 ```
 产物：`app/build/outputs/apk/release/app-release.apk`（已签名，可直接安装）
+
+> **离线/代理不可用时**：`lintVitalAnalyzeRelease` 会去下载 `com.android.tools.lint:lint-gradle`
+> （`gradle.properties` 里配的本机代理 127.0.0.1:7893 没起就解析失败）。加
+> `-x lintVitalAnalyzeRelease -x lintVitalRelease` 跳过即可，产物签名不受影响。
+> 首次联网构建过之后通常已缓存，不必再加。
+>
+> **验签**：`& "<sdk>\build-tools\34.0.0\apksigner.bat" verify --print-certs app-release.apk`
+> 应显示 `CN=IPTV, OU=smallpig`；`aapt dump badging` 核对 versionCode/versionName。
+> 那些 `META-INF/... not protected by signature` 是 WARNING，不影响安装。
 
 ## 安装到电视
 ```powershell
