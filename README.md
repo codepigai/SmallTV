@@ -29,7 +29,14 @@
 | 存储 | Room（订阅、频道、收藏元信息） |
 | 网络 / 图片 | OkHttp、Glide |
 | 异步 | Kotlin Coroutines |
-| 测试 | JUnit 纯函数单元测试（70 用例） |
+| 测试 | JUnit 纯函数单元测试（80 用例） |
+
+## 下载
+
+最新安装包在仓库 [Releases 页面](../../releases)（当前 **v1.4**，versionCode 5），附件即 release 签名 APK，可直接 U 盘拷贝安装。
+版本变更说明见各 Release 条目与 [docs/RELEASE.md](docs/RELEASE.md)。
+
+> debug 与 release 签名不同：装过 debug 包的电视首次安装 release 需先卸载旧包，应用数据（订阅、收藏、观看记录）会被清空，请提前导出。
 
 ## 构建与安装
 

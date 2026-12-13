@@ -40,4 +40,30 @@
 1. 更新 `app/build.gradle` 中 `versionCode`（整数递增）与 `versionName`（面向用户）。
 2. `.\gradlew.bat assembleRelease`，确认产物为 `app-release.apk`（非 unsigned）。
 3. 真机安装验证（安装、启动、播放、断流重连）。
-4. git 提交并打标签：`git tag -a vX.Y -m " vX.Y release"`。
+4. git 提交并打标签：`git tag -a vX.Y -m "vX.Y release"`，再 `git push SmallTV main` + `git push SmallTV vX.Y`。
+5. 发布页（Gitea Releases）补版本条目 + 上传 APK 附件，见下节。
+
+## 发布页（Gitea Releases）
+
+页面：`http://10.0.0.88:3000/home/SmallTV/releases`。条目名 `SmallTV vX.Y`，tag 选 `vX.Y`，
+附件命名 `iptv-vX.Y-release.apk`（与历史条目一致）。
+
+网页上传最省事。命令行走 API 时注意两个坑：
+
+- **凭据**：仓库是私有的，`curl` 要带认证。直接复用 git 已存的凭据：
+  `("url=http://10.0.0.88:3000/home/SmallTV.git`n`n" | git credential fill)` 取 username/password。
+- **PowerShell 5.1 的 `ConvertTo-Json` 会把长字符串包成 `{"value":"..."}`**（导致 Gitea 报
+  `cannot unmarshal object into Go struct field CreateReleaseOption.Note`）。手写 JSON 或对 `$body`
+  做转义后拼接；中文正文用 `[IO.File]::WriteAllText(..., UTF8 无 BOM)` 落盘再 `--data-binary "@file"`。
+
+```powershell
+# 建条目（body 见上：新增/修复/已知遗留/升级提示）
+curl.exe -s -u "${user}:${pass}" -X POST -H "Content-Type: application/json; charset=utf-8" `
+  --data-binary "@release.json" "http://10.0.0.88:3000/api/v1/repos/home/SmallTV/releases"   # 201 + id
+# 挂附件（把 id 换成上一步返回的）
+curl.exe -s -u "${user}:${pass}" -X POST -F "name=iptv-vX.Y-release.apk" `
+  -F "attachment=@app/build/outputs/apk/release/app-release.apk" `
+  "http://10.0.0.88:3000/api/v1/repos/home/SmallTV/releases/<id>/assets"
+```
+
+上传后**回读校验**：下载 `…/releases/download/vX.Y/iptv-vX.Y-release.apk`，SHA-256 必须与构建产物一致。
