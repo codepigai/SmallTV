@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  大屏档（smallestWidth ≥ 1080dp，即 4K UI@density2.0 = 1920x1080dp）：
+  大屏档（smallestWidth ≥ 720dp，即 dp 画布 ≥ 1280x720：4K 面板@density480 = 1280x720dp、
+  4K@density320 = 1920x1080dp、1080p@density1.5 = 1280x720dp）：
   数值即小屏适配改造前的硬编码尺寸，保证已在 98 寸真机验收通过的观感零变化。
+  边界由 1080dp 下调而来（98 寸 4K 复报观感变小），详见 values/dimens.xml 头注释。
   与 values/dimens.xml 成对维护。
 -->
 <resources>
