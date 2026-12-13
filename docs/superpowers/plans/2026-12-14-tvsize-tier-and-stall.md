@@ -69,4 +69,4 @@
 
 - [x] spec `2026-12-14-tvsize-tier-and-stall-design.md`（sw 换算表、证伪记录、方案、临时诊断说明、真机验收清单、拍板记录）
 - [x] 本计划文档
-- [ ] 真机验收后：把实测 `sw<N>dp` 回写 spec「残留风险」，并删除 `SettingsActivity` 临时诊断
+- [x] 真机验收后：98 寸实测 `sw720dp` 已回写 spec「问题 1 / 真机验收结果」，`SettingsActivity` 临时诊断已删除（v1.4 发布前）

@@ -36,10 +36,6 @@ class SettingsActivity : AppCompatActivity() {
         rowModeValue.text = "${if (ui.mode == MODE_GRID) "画廊" else "列表"}（确认键切换）"
         rowSpanValue.text = "${ui.span}（确认键切换）"
         val info = packageManager.getPackageInfo(packageName, 0)
-        // 真机分档排障（用户不必连 adb）：sw dp 决定 dimens 落哪一档，dpi/像素决定换算来源
-        val cfg = resources.configuration
-        val dm = resources.displayMetrics
-        rowVersionValue.text = "${info.versionName} (${info.versionCode})　·　sw${cfg.smallestScreenWidthDp}dp " +
-            "${dm.densityDpi}dpi ${dm.widthPixels}x${dm.heightPixels}"  // 行名已是「版本」，值不重复前缀（终审 I2）
+        rowVersionValue.text = "${info.versionName} (${info.versionCode})"  // 行名已是「版本」，值不重复前缀（终审 I2）
     }
 }
