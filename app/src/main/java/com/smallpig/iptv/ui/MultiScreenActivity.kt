@@ -42,6 +42,9 @@ class MultiScreenActivity : AppCompatActivity() {
         private const val LIVE_OFFSET_MS = 15_000L   // 层1：同单屏，避开头部分片 403 窗口
         private const val MAX_AUTO_RETRY = 20L       // 层3：fatal 重连上限，同单屏
         private const val STAGGER_MS = 800L          // 错峰起播间隔（spec §6）
+        private const val COLD_YIELD_MS = 12_000L    // 新格冷启动期间让路上限，超时强制恢复
+        private const val STALL_MS = 12_000L         // 单格连续缓冲超过此时长判为源侧静默停摆
+        private const val STALL_TICK_MS = 1_000L     // 看门狗轮询间隔
     }
 
     /** 单格视图 + 单格播放器状态。player 首次选台时创建，之后换台复用实例。 */
@@ -59,12 +62,17 @@ class MultiScreenActivity : AppCompatActivity() {
         var pendingStart = false    // stopped 期间到达的起播请求，回 onStart 重投（终审 #1）
         var needsReconnect = false  // stopped 时撤销的重连定时器，回前台续联
         lateinit var reconnect: Runnable   // createCell 里绑定 Runnable { doReconnect(cell) }
+        val stall = StallGuard(STALL_MS, { SystemClock.elapsedRealtime() })
+        var stallRetries = 0L              // 静默停摆重载额度（同 fatal 重连上限）
     }
 
     private val repo get() = (application as App).repo
     private val handler = Handler(Looper.getMainLooper())
     private val router = AudioRouter()
     private val gate = StartGate(STAGGER_MS, { SystemClock.elapsedRealtime() }, { r, d -> handler.postDelayed(r, d) })
+    private val yield = ColdStartYield(COLD_YIELD_MS, { SystemClock.elapsedRealtime() })
+    private var yieldTimeout: Runnable? = null
+    private var stallTick: Runnable? = null
     private val cells = mutableListOf<Cell>()
     private var mode = 0
     private var selected = -1
@@ -298,11 +306,14 @@ class MultiScreenActivity : AppCompatActivity() {
         p.setAudioAttributes(AudioAttributes.DEFAULT, false)   // 声音路由交 AudioRouter（spec §7）
         cell.pv.player = p                                     // 必须绑定：漏了=永久 BUFFERING（探针教训）
         p.addListener(object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) { scheduleReconnect(cell, error.errorCodeName) }
+            override fun onPlayerError(error: PlaybackException) {
+                if (yield.active == cell.index) endYield()   // 冷启动格出错也别把他格挂太久
+                scheduleReconnect(cell, error.errorCodeName)
+            }
             override fun onPlaybackStateChanged(state: Int) {
                 when (state) {
                     Player.STATE_READY -> onCellRecovered(cell)
-                    Player.STATE_BUFFERING -> if (cell.row != null && cell.reconnects == 0L) setStatus(cell, "缓冲中…")
+                    Player.STATE_BUFFERING -> onCellBuffering(cell)
                     else -> Unit
                 }
             }
@@ -317,6 +328,8 @@ class MultiScreenActivity : AppCompatActivity() {
         ensurePlayer(cell)
         handler.removeCallbacks(cell.reconnect)
         cell.reconnects = 0
+        cell.stallRetries = 0
+        cell.stall.disarm()
         cell.row = row
         cell.nameLabel.text = row.name
         if (cell.index == selected) selectCell(cell.index)   // 信息条「选中」跟随换台
@@ -326,14 +339,57 @@ class MultiScreenActivity : AppCompatActivity() {
         gate.request {
             if (isFinishing || isDestroyed || cell.player !== p) return@request   // 槽位到达时格已释放/换机
             if (!started) { cell.pendingStart = true; return@request }             // stopped 期间不拉流（终审 #1）
+            beginYield(cell)                                                       // 冷启动期间让已在播的格松绑源带宽
             p.setMediaItem(MediaItem.fromUri(url))
             p.prepare()
             p.playWhenReady = true
         }
     }
 
+    /**
+     * 新格冷启动：把**正在播**的格临时 playWhenReady=false（Media3 随之停止加载，上游会话静默），
+     * 本格就绪或 [COLD_YIELD_MS] 超时后恢复。真机复报「右格加载不出、左格随之转圈」= 中继源
+     * 对并发新会话限流（spec 2026-11-11 §1 探针结论），StartGate 只串行 prepare() 调用不够。
+     */
+    private fun beginYield(cell: Cell) {
+        val playing = cells.filter { it.index != cell.index && it.player?.isPlaying == true }.map { it.index }
+        val change = yield.begin(cell.index, playing)
+        applyResume(change.resume)
+        change.pause.forEach { i ->
+            cells.firstOrNull { it.index == i }?.player?.let { it.playWhenReady = false }
+        }
+        yieldTimeout?.let { handler.removeCallbacks(it) }
+        val timeout = Runnable { if (yield.active == cell.index) endYield() }
+        yieldTimeout = timeout
+        handler.postDelayed(timeout, COLD_YIELD_MS)
+    }
+
+    /**
+     * 让路结束（就绪/出错/超时/离开前台）。[resume]=false 只清状态不改播放器
+     * （onStop 随后统一 playWhenReady=false，回前台再恢复）。
+     */
+    private fun endYield(resume: Boolean = true) {
+        yieldTimeout?.let { handler.removeCallbacks(it) }
+        yieldTimeout = null
+        val toResume = yield.end()
+        if (resume) applyResume(toResume)
+    }
+
+    private fun applyResume(indices: Set<Int>) {
+        indices.forEach { i ->
+            val c = cells.firstOrNull { it.index == i } ?: return@forEach
+            c.player?.let { it.playWhenReady = true }
+            // 让路期间可能已落进 BUFFERING（不会再有状态回调），恢复时补上弦
+            if (c.player?.playbackState == Player.STATE_BUFFERING) {
+                c.stall.arm()
+                ensureStallTick()
+            }
+        }
+    }
+
     private fun scheduleReconnect(cell: Cell, errorName: String) {
         handler.removeCallbacks(cell.reconnect)
+        cell.stall.disarm()   // 出错走第 3 层重连，看门狗让位，避免双重载
         if (cell.reconnects >= MAX_AUTO_RETRY) {
             setStatus(cell, "${cell.row?.name ?: "频道"}　播放失败：$errorName（已停止自动重连，可重新选台）")
             return
@@ -356,7 +412,65 @@ class MultiScreenActivity : AppCompatActivity() {
     private fun onCellRecovered(cell: Cell) {
         handler.removeCallbacks(cell.reconnect)
         cell.reconnects = 0
+        cell.stallRetries = 0
+        cell.stall.disarm()
         setStatus(cell, null)
+        if (yield.active == cell.index) endYield()   // 冷启动格就绪，立刻恢复被挂起的他格
+    }
+
+    /**
+     * 进入缓冲：显示状态并给看门狗上弦。被让路主动挂起的格（playWhenReady=false）不上弦——
+     * 它本来就停在 BUFFERING，上弦会在让路期间把自家格重载掉。
+     */
+    private fun onCellBuffering(cell: Cell) {
+        if (cell.row == null) return
+        if (cell.reconnects == 0L) setStatus(cell, "缓冲中…")
+        if (cell.player?.playWhenReady == true) {
+            cell.stall.arm()
+            ensureStallTick()
+        } else {
+            cell.stall.disarm()
+        }
+    }
+
+    /** 看门狗轮询：任一格在弦就跳表，全部 disarm 后自动停（无常驻定时器） */
+    private fun ensureStallTick() {
+        if (stallTick != null) return
+        val tick = object : Runnable {
+            override fun run() {
+                stallTick = null
+                if (isFinishing || isDestroyed || !started) return
+                cells.forEach { c ->
+                    if (c.stall.expired() && c.player?.playWhenReady == true) reloadStalledCell(c)
+                }
+                if (cells.any { it.stall.armed }) ensureStallTick()
+            }
+        }
+        stallTick = tick
+        handler.postDelayed(tick, STALL_TICK_MS)
+    }
+
+    /**
+     * 源侧静默停摆（不断流、不报错、只转圈）时 ExoPlayer 不会抛 PlaybackException，
+     * 第 3 层防护失效——这里主动整格重载。额度同 fatal 重连上限，超限后交回手动选台。
+     */
+    private fun reloadStalledCell(cell: Cell) {
+        cell.stall.disarm()
+        val p = cell.player ?: return
+        val url = cell.row?.url ?: return
+        if (cell.stallRetries >= MAX_AUTO_RETRY) {
+            setStatus(cell, "${cell.row?.name ?: "频道"}　长时间无数据（已停止自动重载，可重新选台）")
+            return
+        }
+        cell.stallRetries++
+        setStatus(cell, "${cell.row?.name ?: "频道"}　长时间无数据（第 ${cell.stallRetries} 次自动重载）")
+        gate.request {
+            if (isFinishing || isDestroyed || !started || cell.player !== p) return@request
+            p.stop()
+            p.setMediaItem(MediaItem.fromUri(url))
+            p.prepare()
+            p.playWhenReady = true
+        }
     }
 
     private fun setStatus(cell: Cell, text: String?) {
@@ -392,6 +506,11 @@ class MultiScreenActivity : AppCompatActivity() {
                 c.row?.let { playInCell(c, it) }         // stopped 期间到达的起播请求重投 gate
             } else if (c.row != null) {
                 c.player?.playWhenReady = true
+                // 后台期间可能已落进 BUFFERING 且不会再有回调，回前台补上弦
+                if (c.player?.playbackState == Player.STATE_BUFFERING) {
+                    c.stall.arm()
+                    ensureStallTick()
+                }
             }
         }
     }
@@ -399,7 +518,11 @@ class MultiScreenActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         started = false
+        endYield(false)                                  // 不在后台持有让路状态（恢复动作交回前台）
+        stallTick?.let { handler.removeCallbacks(it) }
+        stallTick = null
         cells.forEach { c ->
+            c.stall.disarm()                             // 后台不做重载（spec §2 反目标：不烧源）
             c.player?.playWhenReady = false
             // Handler.hasCallbacks 是 API 28，minSdk 23 用额度推断：reconnects>0 且未恢复 = 重连在途
             // （恢复时 onCellRecovered 把 reconnects 归零；误判多一次 prepare 无害）

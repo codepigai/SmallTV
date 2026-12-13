@@ -5,9 +5,11 @@ import com.smallpig.iptv.data.Favorite
 import com.smallpig.iptv.data.Subscription
 import com.smallpig.iptv.parse.FavoriteKey
 import com.smallpig.iptv.ui.AudioRouter
+import com.smallpig.iptv.ui.ColdStartYield
 import com.smallpig.iptv.ui.GROUP_FAV
 import com.smallpig.iptv.ui.pickSubscription
 import com.smallpig.iptv.ui.PickRow
+import com.smallpig.iptv.ui.StallGuard
 import com.smallpig.iptv.ui.StartGate
 import com.smallpig.iptv.ui.backoffMs
 import com.smallpig.iptv.ui.channelsToRows
@@ -17,6 +19,7 @@ import com.smallpig.iptv.ui.filterRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** 多屏纯逻辑（错峰门控/音量路由/重连退避/抽屉数据）——spec 2026-11-11 §6/§7/§3 */
@@ -144,6 +147,80 @@ class MultiScreenLogicTest {
         assertEquals(2, filterRows(rows, null, favRows).size)          // 全部
         assertEquals(listOf("A"), filterRows(rows, "体育", favRows).map { it.name })
         assertEquals(listOf("F"), filterRows(rows, GROUP_FAV, favRows).map { it.name })
+    }
+
+    // ---- ColdStartYield：新格冷启动期间挂起在播格，就绪/超时恢复（真机复报：右格加载不出、左格随之转圈） ----
+
+    @Test
+    fun coldStartYield_pausesOthersButNeverSelf() {
+        val y = ColdStartYield(12_000L, now = { 0L })
+        val c = y.begin(1, listOf(0, 1))
+        assertEquals(setOf(0), c.pause)          // 本格（1）绝不挂起，否则自己起不来
+        assertEquals(emptySet<Int>(), c.resume)
+        assertEquals(1, y.active)
+    }
+
+    @Test
+    fun coldStartYield_endReturnsPausedSet() {
+        val y = ColdStartYield(12_000L, now = { 0L })
+        y.begin(1, listOf(0))
+        assertEquals(setOf(0), y.end())
+        assertEquals(ColdStartYield.NONE, y.active)
+        assertEquals(emptySet<Int>(), y.end())   // 幂等：重复 end 不重复恢复
+    }
+
+    @Test
+    fun coldStartYield_newBeginResumesPreviousPaused() {
+        val y = ColdStartYield(12_000L, now = { 0L })
+        y.begin(1, listOf(0))                    // 1 起播 → 挂 0
+        val c = y.begin(2, listOf())             // 0 已被挂起（不在 playing），2 起播
+        assertEquals(emptySet<Int>(), c.pause)
+        assertEquals(setOf(0), c.resume)         // 上一次让路的遗留交回调用方
+        assertEquals(2, y.active)
+    }
+
+    @Test
+    fun coldStartYield_expiresOnlyWhileActive() {
+        var t = 0L
+        val y = ColdStartYield(12_000L, now = { t })
+        assertFalse(y.expired())                 // 未让路不超时
+        y.begin(1, listOf(0))
+        t = 11_999L
+        assertFalse(y.expired())
+        t = 12_000L
+        assertTrue(y.expired())
+        y.end()
+        t = 99_000L
+        assertFalse(y.expired())                 // 结束后不再超时
+    }
+
+    // ---- StallGuard：源侧静默停摆（只转圈不报错）看门狗 ----
+
+    @Test
+    fun stallGuard_armKeepsFirstTimestamp() {
+        var t = 0L
+        val g = StallGuard(12_000L, now = { t })
+        assertFalse(g.armed)
+        g.arm()
+        t = 5_000L
+        g.arm()                                  // 幂等：不重置计时
+        t = 11_999L
+        assertFalse(g.expired())
+        t = 12_000L
+        assertTrue(g.expired())
+    }
+
+    @Test
+    fun stallGuard_disarmResets() {
+        var t = 0L
+        val g = StallGuard(12_000L, now = { t })
+        g.arm()
+        g.disarm()
+        assertFalse(g.armed)
+        assertFalse(g.expired())
+        t = 60_000L
+        g.arm()                                  // 重新上弦从头计时
+        assertFalse(g.expired())
     }
 
     // ---- pickSubscription：抽屉订阅切换的选取顺序（方案 A：指定→当前→第一个） ----

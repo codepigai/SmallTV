@@ -62,6 +62,67 @@ class StartGate(
 }
 
 /**
+ * 冷启动让路（spec 2026-11-11 §1 探针结论：中继源对并发新会话限流，
+ * 「多路同时冷启动会互相拖累甚至把已播会话卡死」）。StartGate 只把 prepare() 串行开，
+ * 串行之后两路仍会并发拉流——这里补上真正的错峰：新格起播期间把**已在播**的格临时挂起
+ * （playWhenReady=false 会让 Media3 停止加载，上游会话随之静默），新格就绪或超时后恢复。
+ *
+ * 只挂起 isPlaying 的格：正在缓冲的格挂起后无法自愈，且互挂会死锁。
+ * 纯状态机，不碰播放器；副作用（改 playWhenReady）由 Activity 执行。
+ */
+class ColdStartYield(private val timeoutMs: Long, private val now: () -> Long) {
+    companion object { const val NONE = -1 }
+
+    /** 一次让路裁决：需要挂起的格 + 需要恢复的格（上一次让路的遗留） */
+    data class Change(val pause: Set<Int>, val resume: Set<Int>)
+
+    /** 正在让路的格子序号（冷启动格）；NONE = 无让路 */
+    var active = NONE
+        private set
+    private var paused = emptySet<Int>()
+    private var deadline = 0L
+
+    /** 冷启动前调用。本格永不被挂起；未收尾的上一次让路先算作待恢复交回调用方。 */
+    fun begin(index: Int, playing: Collection<Int>): Change {
+        val resume = paused
+        active = index
+        paused = (playing - index).toSet()
+        deadline = now() + timeoutMs
+        return Change(paused, resume)
+    }
+
+    /** 冷启动格就绪 / 让路超时 / 页面 stopped：交回需要恢复的格 */
+    fun end(): Set<Int> {
+        val out = paused
+        active = NONE
+        paused = emptySet()
+        return out
+    }
+
+    fun expired(): Boolean = active != NONE && now() >= deadline
+}
+
+/**
+ * 缓冲看门狗：源侧「静默停摆」（不断流、不报错、只转圈）时 ExoPlayer 会永久停在
+ * STATE_BUFFERING，第 3 层防护（onPlayerError）根本不会被触发。进入 BUFFERING 时 arm，
+ * 就绪/出错/主动挂起时 disarm；到期由 Activity 触发整格重载（真机复报：右格加载不出、左格随之转圈）。
+ */
+class StallGuard(private val stallMs: Long, private val now: () -> Long) {
+    private var armedAt = -1L
+    val armed get() = armedAt >= 0L
+
+    fun arm() {
+        if (!armed) armedAt = now()
+    }
+
+    fun disarm() {
+        armedAt = -1L
+    }
+
+    fun expired(): Boolean = armed && now() - armedAt >= stallMs
+}
+
+/**
  * 单路声音路由（spec §7）：恰有一个 owner 持 1f，其余 0f；不申请系统 AudioFocus（有意简化，§13③）。
  * owner=NONE（无 owner / owner 格被摘除）时全员静音。
  */
