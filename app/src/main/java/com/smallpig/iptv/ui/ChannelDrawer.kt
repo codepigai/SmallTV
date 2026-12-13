@@ -156,7 +156,8 @@ private class DrawerGroupAdapter(val onClick: (String?) -> Unit) : RecyclerView.
 
 private class DrawerChannelAdapter(val onClick: (PickRow) -> Unit) : RecyclerView.Adapter<DrawerChannelAdapter.VH>() {
     private var items: List<PickRow> = emptyList()
-    fun submit(list: List<PickRow>) { items = list; notifyDataSetChanged() }
+    // 同数据直接返回（同 EpgAdapter）：避免无谓 notifyDataSetChanged 把已落焦的行标记为待回收
+    fun submit(list: List<PickRow>) { if (items == list) return; items = list; notifyDataSetChanged() }
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         // PickRow 无台标字段：item_channel 的 logo 位留空（spec 非目标：抽屉不做重样式）
         val name: TextView = v.findViewById(R.id.chName)
